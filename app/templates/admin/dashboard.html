@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — JournalMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <i class="bi bi-speedometer2 me-2"></i>Admin Dashboard
+    </h3>
+    <span class="text-muted small">System Overview</span>
+</div>
+
+<!-- User Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon bg-primary-soft">
+                        <i class="bi bi-people text-primary"></i>
+                    </div>
+                    <div class="ms-3">
+                        <div class="stat-value">{{ total_users }}</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <span class="text-primary fw-semibold">{{ total_authors }}</span> Authors &nbsp;
+                        <span class="text-info fw-semibold">{{ total_reviewers }}</span> Reviewers
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon bg-info-soft">
+                        <i class="bi bi-journals text-info"></i>
+                    </div>
+                    <div class="ms-3">
+                        <div class="stat-value">{{ total_papers }}</div>
+                        <div class="stat-label">Total Papers</div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <span class="text-primary fw-semibold">{{ submitted }}</span> New
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon bg-success-soft">
+                        <i class="bi bi-check-circle text-success"></i>
+                    </div>
+                    <div class="ms-3">
+                        <div class="stat-value">{{ accepted }}</div>
+                        <div class="stat-label">Accepted</div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <span class="text-danger fw-semibold">{{ rejected }}</span> Rejected
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon bg-warning-soft">
+                        <i class="bi bi-chat-square-text text-warning"></i>
+                    </div>
+                    <div class="ms-3">
+                        <div class="stat-value">{{ total_reviews }}</div>
+                        <div class="stat-label">Reviews Submitted</div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <span class="text-warning fw-semibold">{{ under_review }}</span> Under Review
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Status Progress -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Paper Status Overview</h5>
+    </div>
+    <div class="card-body">
+        {% if total_papers > 0 %}
+        <div class="row g-3">
+            {% set statuses = [
+                ('Submitted', submitted, 'primary'),
+                ('Under Review', under_review, 'warning'),
+                ('Accepted', accepted, 'success'),
+                ('Rejected', rejected, 'danger'),
+            ] %}
+            {% for label, count, color in statuses %}
+            <div class="col-12 col-md-6">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="fw-semibold">{{ label }}</span>
+                    <span class="text-{{ color }}">{{ count }} / {{ total_papers }}</span>
+                </div>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-{{ color }}" role="progressbar"
+                         style="width: {{ ((count / total_papers) * 100) | round(1) }}%">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted text-center mb-0">No papers submitted yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Papers -->
+    <div class="col-12 col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Recent Papers</h5>
+                <a href="{{ url_for('admin.papers') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_papers %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for paper in recent_papers %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('admin.paper_detail', paper_id=paper.id) }}"
+                                       class="fw-semibold text-decoration-none">
+                                        {{ paper.title | truncate(45) }}
+                                    </a>
+                                </td>
+                                <td><small class="text-muted">{{ paper.author.name }}</small></td>
+                                <td>
+                                    <span class="badge bg-{{ paper.get_status_badge() }}">{{ paper.status }}</span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('admin.paper_detail', paper_id=paper.id) }}"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-gear"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center p-4 text-muted">No papers yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Users -->
+    <div class="col-12 col-lg-5">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-people me-2"></i>Recent Users</h5>
+                <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_users %}
+                <ul class="list-group list-group-flush">
+                    {% for user in recent_users %}
+                    <li class="list-group-item d-flex align-items-center py-3">
+                        <div class="user-avatar-sm me-3">{{ user.name[0].upper() }}</div>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-semibold text-truncate">{{ user.name }}</div>
+                            <small class="text-muted text-truncate d-block">{{ user.email }}</small>
+                        </div>
+                        <span class="badge role-{{ user.role }} ms-2">{{ user.role | title }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="text-center p-4 text-muted">No users registered yet.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

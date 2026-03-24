@@ -1,0 +1,399 @@
+{% extends "base_auth.html" %}
+{% block title %}Login — Journal Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    body { margin: 0; padding: 0; }
+
+    .login-wrapper {
+        min-height: 100vh;
+        display: flex;
+    }
+
+    /* ── Left Panel ── */
+    .login-left {
+        flex: 1;
+        background: linear-gradient(145deg, #0f1b3d 0%, #1a3a6b 40%, #1e4d8c 70%, #2563b0 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 50px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .login-left::before {
+        content: '';
+        position: absolute;
+        width: 500px; height: 500px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.04);
+        top: -120px; left: -120px;
+    }
+
+    .login-left::after {
+        content: '';
+        position: absolute;
+        width: 350px; height: 350px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.04);
+        bottom: -80px; right: -80px;
+    }
+
+    .left-content { position: relative; z-index: 1; text-align: center; max-width: 400px; }
+
+    .brand-icon {
+        width: 90px; height: 90px;
+        background: rgba(255,255,255,0.12);
+        border: 2px solid rgba(255,255,255,0.2);
+        border-radius: 24px;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 28px;
+        font-size: 2.8rem;
+        color: #fff;
+        backdrop-filter: blur(10px);
+    }
+
+    .left-content h1 {
+        color: #fff;
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 16px;
+    }
+
+    .left-content p {
+        color: rgba(255,255,255,0.65);
+        font-size: 1rem;
+        line-height: 1.7;
+        margin-bottom: 40px;
+    }
+
+    .feature-list { list-style: none; padding: 0; margin: 0; text-align: left; }
+
+    .feature-list li {
+        display: flex; align-items: center; gap: 14px;
+        color: rgba(255,255,255,0.8);
+        font-size: 0.92rem;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .feature-list li:last-child { border-bottom: none; }
+
+    .feature-list .f-icon {
+        width: 36px; height: 36px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        flex-shrink: 0;
+        font-size: 1rem;
+        color: #7eb8ff;
+    }
+
+    /* ── Right Panel ── */
+    .login-right {
+        width: 480px;
+        min-width: 480px;
+        background: #f8faff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 50px 40px;
+    }
+
+    .login-form-box { width: 100%; max-width: 400px; }
+
+    .form-title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #0f1b3d;
+        margin-bottom: 6px;
+    }
+
+    .form-subtitle {
+        color: #7a8499;
+        font-size: 0.9rem;
+        margin-bottom: 36px;
+    }
+
+    .form-floating-custom { position: relative; margin-bottom: 20px; }
+
+    .form-floating-custom label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #4a5568;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .input-icon-wrap { position: relative; }
+
+    .input-icon-wrap .icon {
+        position: absolute;
+        left: 14px; top: 50%;
+        transform: translateY(-50%);
+        color: #a0aec0;
+        font-size: 1rem;
+        z-index: 2;
+    }
+
+    .input-icon-wrap input {
+        padding-left: 42px !important;
+        height: 50px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        background: #fff;
+    }
+
+    .input-icon-wrap input:focus {
+        border-color: #2563b0;
+        box-shadow: 0 0 0 4px rgba(37,99,176,0.1);
+    }
+
+    .input-icon-wrap .toggle-pwd {
+        position: absolute;
+        right: 14px; top: 50%;
+        transform: translateY(-50%);
+        border: none; background: none;
+        color: #a0aec0; cursor: pointer;
+        font-size: 1rem; padding: 0;
+        z-index: 2;
+    }
+    .input-icon-wrap .toggle-pwd:hover { color: #4a5568; }
+
+    .remember-row {
+        display: flex; align-items: center;
+        margin-bottom: 28px;
+        margin-top: 4px;
+    }
+
+    .remember-row .form-check-input {
+        width: 18px; height: 18px;
+        border-radius: 5px;
+        border: 1.5px solid #cbd5e0;
+        cursor: pointer;
+    }
+
+    .remember-row .form-check-input:checked {
+        background-color: #2563b0;
+        border-color: #2563b0;
+    }
+
+    .remember-row label {
+        font-size: 0.875rem;
+        color: #4a5568;
+        cursor: pointer;
+        margin-left: 8px;
+    }
+
+    .btn-signin {
+        width: 100%;
+        height: 52px;
+        background: linear-gradient(135deg, #1a3a6b, #2563b0);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        transition: all 0.25s;
+        box-shadow: 0 4px 16px rgba(37,99,176,0.3);
+    }
+
+    .btn-signin:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(37,99,176,0.4);
+        background: linear-gradient(135deg, #162e57, #1e50a0);
+    }
+
+    .btn-signin:active { transform: translateY(0); }
+
+    .divider {
+        display: flex; align-items: center; gap: 12px;
+        margin: 24px 0;
+        color: #cbd5e0; font-size: 0.8rem;
+    }
+    .divider::before, .divider::after {
+        content: ''; flex: 1;
+        height: 1px; background: #e2e8f0;
+    }
+
+    .register-link {
+        text-align: center;
+        font-size: 0.875rem;
+        color: #718096;
+    }
+    .register-link a {
+        color: #2563b0;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .register-link a:hover { text-decoration: underline; }
+
+    .demo-box {
+        margin-top: 24px;
+        padding: 14px 18px;
+        background: #eef4ff;
+        border-radius: 12px;
+        border: 1px solid #c3d9ff;
+    }
+    .demo-box p { margin: 0; font-size: 0.8rem; color: #4a6fa5; }
+    .demo-box code {
+        background: #dbeafe;
+        padding: 2px 6px;
+        border-radius: 5px;
+        font-size: 0.78rem;
+        color: #1a3a6b;
+        font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .login-left { display: none; }
+        .login-right { width: 100%; min-width: unset; background: #fff; }
+    }
+    @media (max-width: 480px) {
+        .login-right { padding: 30px 20px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+
+    <!-- ── Left Branding Panel ── -->
+    <div class="login-left">
+        <div class="left-content">
+            <div class="brand-icon">
+                <i class="bi bi-journal-bookmark-fill"></i>
+            </div>
+            <h1>Journal Management System</h1>
+            <p>A complete platform for submitting, reviewing, and managing academic research papers.</p>
+
+            <ul class="feature-list">
+                <li>
+                    <div class="f-icon"><i class="bi bi-cloud-upload"></i></div>
+                    <span>Submit research papers in PDF format</span>
+                </li>
+                <li>
+                    <div class="f-icon"><i class="bi bi-clipboard-check"></i></div>
+                    <span>Expert peer review process</span>
+                </li>
+                <li>
+                    <div class="f-icon"><i class="bi bi-bar-chart-line"></i></div>
+                    <span>Real-time status tracking</span>
+                </li>
+                <li>
+                    <div class="f-icon"><i class="bi bi-shield-check"></i></div>
+                    <span>Role-based secure access control</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ── Right Form Panel ── -->
+    <div class="login-right">
+        <div class="login-form-box">
+
+            <h2 class="form-title">Welcome back</h2>
+            <p class="form-subtitle">Sign in to your account to continue</p>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show rounded-3 mb-4" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+                {{ form.hidden_tag() }}
+
+                <!-- Email -->
+                <div class="form-floating-custom">
+                    <label>Email Address</label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-envelope icon"></i>
+                        {{ form.email(class="form-control w-100" + (" is-invalid" if form.email.errors else ""),
+                                      placeholder="you@example.com",
+                                      id="emailInput") }}
+                        {% for error in form.email.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="form-floating-custom">
+                    <label>Password</label>
+                    <div class="input-icon-wrap">
+                        <i class="bi bi-lock icon"></i>
+                        {{ form.password(class="form-control w-100" + (" is-invalid" if form.password.errors else ""),
+                                         placeholder="Enter your password",
+                                         id="passwordInput") }}
+                        <button type="button" class="toggle-pwd" id="togglePassword">
+                            <i class="bi bi-eye" id="toggleIcon"></i>
+                        </button>
+                        {% for error in form.password.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Remember Me -->
+                <div class="remember-row">
+                    <div class="form-check mb-0">
+                        {{ form.remember_me(class="form-check-input", id="remember_me") }}
+                        <label class="form-check-label" for="remember_me">Remember me</label>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn-signin">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                </button>
+            </form>
+
+            <div class="divider">or</div>
+
+            <p class="register-link">
+                Don't have an account? <a href="{{ url_for('auth.register') }}">Create one free</a>
+            </p>
+
+            <!-- Demo Credentials -->
+            <div class="demo-box">
+                <p><i class="bi bi-info-circle me-1"></i><strong>Demo Admin:</strong>
+                    <code>admin@journal.com</code> &nbsp;/&nbsp; <code>Admin@123</code>
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('togglePassword').addEventListener('click', function () {
+    const input = document.getElementById('passwordInput');
+    const icon = document.getElementById('toggleIcon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('bi-eye-slash', 'bi-eye');
+    }
+});
+</script>
+{% endblock %}

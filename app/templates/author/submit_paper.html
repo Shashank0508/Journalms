@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Submit Paper — JournalMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <i class="bi bi-cloud-upload me-2"></i>Submit New Paper
+    </h3>
+    <a href="{{ url_for('author.my_papers') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Submissions
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-plus me-2"></i>Paper Submission Form</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('author.submit_paper') }}"
+                      enctype="multipart/form-data" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            {{ form.title.label.text }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else ""),
+                                      placeholder="Enter the full title of your paper") }}
+                        {% for error in form.title.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            {{ form.abstract.label.text }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.abstract(class="form-control" + (" is-invalid" if form.abstract.errors else ""),
+                                         rows=6,
+                                         placeholder="Provide a comprehensive abstract (min 50 characters)...") }}
+                        {% for error in form.abstract.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                        <div class="form-text">Minimum 50 characters.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            {{ form.keywords.label.text }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.keywords(class="form-control" + (" is-invalid" if form.keywords.errors else ""),
+                                         placeholder="e.g. machine learning, neural network, deep learning") }}
+                        {% for error in form.keywords.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                        <div class="form-text">Separate keywords with commas.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            {{ form.paper_file.label.text }} <span class="text-danger">*</span>
+                        </label>
+                        <div class="upload-area" id="uploadArea">
+                            {{ form.paper_file(class="form-control" + (" is-invalid" if form.paper_file.errors else ""),
+                                               accept=".pdf", id="paperFileInput") }}
+                            {% for error in form.paper_file.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>
+                            PDF files only. Maximum size: 16 MB.
+                        </div>
+                        <div id="filePreview" class="mt-2 d-none">
+                            <div class="alert alert-info py-2">
+                                <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>
+                                <span id="fileName"></span>
+                                <small class="text-muted ms-2" id="fileSize"></small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('author.my_papers') }}" class="btn btn-outline-secondary me-2">Cancel</a>
+                        {{ form.submit(class="btn btn-primary px-5") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('paperFileInput').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('filePreview');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+
+    if (file) {
+        fileName.textContent = file.name;
+        fileSize.textContent = '(' + (file.size / (1024 * 1024)).toFixed(2) + ' MB)';
+        preview.classList.remove('d-none');
+    } else {
+        preview.classList.add('d-none');
+    }
+});
+</script>
+{% endblock %}

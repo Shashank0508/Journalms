@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Review Paper — JournalMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <i class="bi bi-pencil-square me-2"></i>
+        {% if existing_review %}Edit Review{% else %}Write Review{% endif %}
+    </h3>
+    <a href="{{ url_for('reviewer.assigned_papers') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Assignments
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Paper Info -->
+    <div class="col-12 col-lg-5">
+        <div class="card sticky-top" style="top: 80px;">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Paper Information</h5>
+            </div>
+            <div class="card-body">
+                <h5 class="mb-3">{{ paper.title }}</h5>
+
+                <div class="mb-3">
+                    <label class="fw-semibold text-muted small text-uppercase">Abstract</label>
+                    <p class="mt-1 small" style="max-height: 200px; overflow-y: auto;">{{ paper.abstract }}</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-semibold text-muted small text-uppercase">Keywords</label>
+                    <div class="mt-1">
+                        {% for kw in paper.keywords.split(',') %}
+                            <span class="badge bg-light text-dark border me-1 mb-1">{{ kw.strip() }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-semibold text-muted small text-uppercase">Author</label>
+                    <p class="mt-1 mb-0">{{ paper.author.name }}</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-semibold text-muted small text-uppercase">Submitted</label>
+                    <p class="mt-1 mb-0">{{ paper.submitted_at.strftime('%d %B %Y') }}</p>
+                </div>
+
+                <a href="{{ url_for('reviewer.download_paper', paper_id=paper.id) }}"
+                   class="btn btn-outline-primary w-100 mt-2">
+                    <i class="bi bi-download me-2"></i>Download PDF
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Form -->
+    <div class="col-12 col-lg-7">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-chat-square-text me-2"></i>
+                    {% if existing_review %}Update Your Review{% else %}Submit Review{% endif %}
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                {% if existing_review %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    You have already submitted a review for this paper. You can update it below.
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('reviewer.review_paper', paper_id=paper.id) }}" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            {{ form.comments.label.text }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.comments(class="form-control" + (" is-invalid" if form.comments.errors else ""),
+                                         rows=10,
+                                         placeholder="Provide detailed review comments...
+
+Consider:
+• Summary of the paper's contributions
+• Strengths of the work
+• Weaknesses and areas for improvement
+• Technical correctness
+• Clarity and presentation
+• Recommendation justification") }}
+                        {% for error in form.comments.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                        <div class="form-text">Minimum 20 characters. Be specific and constructive.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            {{ form.decision.label.text }} <span class="text-danger">*</span>
+                        </label>
+                        <div class="row g-2">
+                            {% for value, label in form.decision.choices %}
+                            <div class="col-6">
+                                <div class="decision-option">
+                                    <input type="radio" class="btn-check" name="decision"
+                                           id="decision_{{ value }}" value="{{ value }}"
+                                           {% if form.decision.data == value %}checked{% endif %}>
+                                    <label class="btn w-100 decision-btn
+                                        {% if value == 'Accept' %}btn-outline-success
+                                        {% elif value == 'Reject' %}btn-outline-danger
+                                        {% elif value == 'Minor Revision' %}btn-outline-info
+                                        {% else %}btn-outline-warning{% endif %}"
+                                        for="decision_{{ value }}">
+                                        <i class="bi
+                                            {% if value == 'Accept' %}bi-check-circle
+                                            {% elif value == 'Reject' %}bi-x-circle
+                                            {% elif value == 'Minor Revision' %}bi-pencil
+                                            {% else %}bi-pencil-square{% endif %} me-1"></i>
+                                        {{ label }}
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% for error in form.decision.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('reviewer.assigned_papers') }}" class="btn btn-outline-secondary me-2">Cancel</a>
+                        {{ form.submit(class="btn btn-primary px-5") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

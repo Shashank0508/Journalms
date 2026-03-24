@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}Manage Paper — JournalMS Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <i class="bi bi-gear me-2"></i>Manage Paper
+    </h3>
+    <a href="{{ url_for('admin.papers') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Papers
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Paper Info -->
+    <div class="col-12 col-lg-7">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Paper Details</h5>
+                <span class="badge bg-{{ paper.get_status_badge() }} fs-6">{{ paper.status }}</span>
+            </div>
+            <div class="card-body">
+                <h5 class="mb-3">{{ paper.title }}</h5>
+
+                <div class="mb-3">
+                    <label class="fw-semibold text-muted small text-uppercase">Author</label>
+                    <p class="mt-1 mb-0">{{ paper.author.name }} <span class="text-muted">({{ paper.author.email }})</span></p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-semibold text-muted small text-uppercase">Abstract</label>
+                    <p class="mt-1">{{ paper.abstract }}</p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="fw-semibold text-muted small text-uppercase">Keywords</label>
+                    <div class="mt-1">
+                        {% for kw in paper.keywords.split(',') %}
+                            <span class="badge bg-light text-dark border me-1 mb-1">{{ kw.strip() }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-6">
+                        <label class="fw-semibold text-muted small text-uppercase">Submitted</label>
+                        <p class="mt-1">{{ paper.submitted_at.strftime('%d %B %Y, %H:%M') }}</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="fw-semibold text-muted small text-uppercase">Paper ID</label>
+                        <p class="mt-1">#{{ paper.id }}</p>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap mt-2">
+                    <a href="{{ url_for('admin.download_paper', paper_id=paper.id) }}"
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-download me-2"></i>Download PDF
+                    </a>
+                    <form method="POST"
+                          action="{{ url_for('admin.delete_paper', paper_id=paper.id) }}"
+                          onsubmit="return confirm('Permanently delete this paper and its file? This cannot be undone.')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-2"></i>Delete Paper
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-chat-square-text me-2"></i>Reviews
+                    <span class="badge bg-secondary ms-1">{{ reviews | length }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if reviews %}
+                    {% for review in reviews %}
+                    <div class="card mb-3 border-start border-4
+                        {% if review.decision == 'Accept' %}border-success
+                        {% elif review.decision == 'Reject' %}border-danger
+                        {% elif review.decision == 'Minor Revision' %}border-info
+                        {% else %}border-warning{% endif %}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <strong>{{ review.reviewer.name }}</strong>
+                                <div>
+                                    <span class="badge
+                                        {% if review.decision == 'Accept' %}bg-success
+                                        {% elif review.decision == 'Reject' %}bg-danger
+                                        {% elif review.decision == 'Minor Revision' %}bg-info
+                                        {% else %}bg-warning text-dark{% endif %}">
+                                        {{ review.decision }}
+                                    </span>
+                                    <small class="text-muted ms-2">{{ review.submitted_at.strftime('%d %b %Y') }}</small>
+                                </div>
+                            </div>
+                            <p class="mb-0" style="white-space: pre-wrap;">{{ review.comments }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="text-center py-3 text-muted">
+                    <i class="bi bi-chat-square fs-2"></i>
+                    <p class="mt-2">No reviews submitted yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Actions -->
+    <div class="col-12 col-lg-5">
+        <!-- Update Status -->
+        <div class="card mb-4">
+            <div class="card-header bg-warning bg-opacity-10">
+                <h5 class="mb-0"><i class="bi bi-arrow-repeat me-2"></i>Update Status</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin.update_status', paper_id=paper.id) }}" novalidate>
+                    {{ status_form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ status_form.status(class="form-select") }}
+                    </div>
+                    {{ status_form.submit(class="btn btn-warning w-100") }}
+                </form>
+            </div>
+        </div>
+
+        <!-- Assigned Reviewers -->
+        <div class="card mb-4">
+            <div class="card-header bg-info bg-opacity-10">
+                <h5 class="mb-0"><i class="bi bi-person-check me-2"></i>Assigned Reviewers</h5>
+            </div>
+            <div class="card-body">
+                {% if assigned_reviewer_ids %}
+                    <ul class="list-group list-group-flush mb-3">
+                        {% for reviewer in reviewers %}
+                            {% if reviewer.id in assigned_reviewer_ids %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar-sm me-2">{{ reviewer.name[0].upper() }}</div>
+                                    <span>{{ reviewer.name }}</span>
+                                </div>
+                                <form method="POST"
+                                      action="{{ url_for('admin.unassign_reviewer', paper_id=paper.id, reviewer_id=reviewer.id) }}"
+                                      onsubmit="return confirm('Unassign this reviewer?')">
+                                    {{ status_form.hidden_tag() }}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </form>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted text-center mb-3">No reviewers assigned yet.</p>
+                {% endif %}
+
+                <!-- Assign Reviewer Form -->
+                {% if assign_form.reviewer_id.choices %}
+                <form method="POST" action="{{ url_for('admin.assign_reviewer', paper_id=paper.id) }}" novalidate>
+                    {{ assign_form.hidden_tag() }}
+                    <div class="mb-2">
+                        {{ assign_form.reviewer_id(class="form-select" + (" is-invalid" if assign_form.reviewer_id.errors else "")) }}
+                        {% for error in assign_form.reviewer_id.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {{ assign_form.submit(class="btn btn-info w-100 text-white") }}
+                </form>
+                {% else %}
+                    <div class="alert alert-secondary py-2 mb-0">
+                        <small><i class="bi bi-info-circle me-1"></i>
+                        All available reviewers have been assigned.</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Journal Management System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="wrapper">
+    <!-- Sidebar -->
+    <nav id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <i class="bi bi-journal-bookmark-fill me-2"></i>
+                <span>JournalMS</span>
+            </div>
+            <button class="btn btn-link sidebar-toggle" id="sidebarToggle">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="user-avatar">
+                {{ current_user.name[0].upper() }}
+            </div>
+            <div class="user-info">
+                <div class="user-name">{{ current_user.name }}</div>
+                <div class="user-role badge role-{{ current_user.role }}">{{ current_user.role | title }}</div>
+            </div>
+        </div>
+
+        <ul class="sidebar-nav">
+            {% if current_user.role == 'author' %}
+                <li class="nav-item {% if request.endpoint == 'author.dashboard' %}active{% endif %}">
+                    <a href="{{ url_for('author.dashboard') }}">
+                        <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint == 'author.submit_paper' %}active{% endif %}">
+                    <a href="{{ url_for('author.submit_paper') }}">
+                        <i class="bi bi-cloud-upload"></i> <span>Submit Paper</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint == 'author.my_papers' %}active{% endif %}">
+                    <a href="{{ url_for('author.my_papers') }}">
+                        <i class="bi bi-file-earmark-text"></i> <span>My Submissions</span>
+                    </a>
+                </li>
+
+            {% elif current_user.role == 'reviewer' %}
+                <li class="nav-item {% if request.endpoint == 'reviewer.dashboard' %}active{% endif %}">
+                    <a href="{{ url_for('reviewer.dashboard') }}">
+                        <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint == 'reviewer.assigned_papers' %}active{% endif %}">
+                    <a href="{{ url_for('reviewer.assigned_papers') }}">
+                        <i class="bi bi-clipboard-check"></i> <span>Assigned Papers</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint == 'reviewer.review_history' %}active{% endif %}">
+                    <a href="{{ url_for('reviewer.review_history') }}">
+                        <i class="bi bi-clock-history"></i> <span>Review History</span>
+                    </a>
+                </li>
+
+            {% elif current_user.role == 'admin' %}
+                <li class="nav-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                    <a href="{{ url_for('admin.dashboard') }}">
+                        <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint == 'admin.papers' %}active{% endif %}">
+                    <a href="{{ url_for('admin.papers') }}">
+                        <i class="bi bi-journals"></i> <span>All Papers</span>
+                    </a>
+                </li>
+                <li class="nav-item {% if request.endpoint == 'admin.users' %}active{% endif %}">
+                    <a href="{{ url_for('admin.users') }}">
+                        <i class="bi bi-people"></i> <span>Manage Users</span>
+                    </a>
+                </li>
+            {% endif %}
+
+            <!-- Profile link for all roles -->
+            <li class="nav-item {% if request.endpoint == 'profile.view_profile' %}active{% endif %}">
+                <a href="{{ url_for('profile.view_profile') }}">
+                    <i class="bi bi-person-circle"></i> <span>My Profile</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <a href="{{ url_for('auth.logout') }}" class="logout-btn">
+                <i class="bi bi-box-arrow-left"></i> <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Page Content -->
+    <div id="content" class="content-area">
+        <!-- Top Navbar -->
+        <nav class="top-navbar navbar navbar-expand-lg">
+            <div class="container-fluid">
+                <button class="btn btn-link d-lg-none" id="mobileSidebarToggle">
+                    <i class="bi bi-list fs-4 text-white"></i>
+                </button>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <span class="text-white-50 d-none d-md-inline">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        <small id="currentDate"></small>
+                    </span>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-box-arrow-left me-1"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Flash Messages -->
+        <div class="container-fluid px-4 pt-3">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            <i class="bi {% if category == 'success' %}bi-check-circle{% elif category == 'danger' %}bi-exclamation-triangle{% elif category == 'warning' %}bi-exclamation-circle{% else %}bi-info-circle{% endif %} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="container-fluid px-4 pb-4">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

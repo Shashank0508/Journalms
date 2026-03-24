@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Review History — JournalMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <i class="bi bi-clock-history me-2"></i>My Review History
+    </h3>
+    <a href="{{ url_for('reviewer.assigned_papers') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Assignments
+    </a>
+</div>
+
+{% if reviews.items %}
+<div class="row g-4">
+    {% for review in reviews.items %}
+    <div class="col-12">
+        <div class="card border-start border-4
+            {% if review.decision == 'Accept' %}border-success
+            {% elif review.decision == 'Reject' %}border-danger
+            {% elif review.decision == 'Minor Revision' %}border-info
+            {% else %}border-warning{% endif %}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">{{ review.paper.title }}</h5>
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-person me-1"></i>Author: {{ review.paper.author.name }}
+                            &nbsp;&bull;&nbsp;
+                            <i class="bi bi-tags me-1"></i>{{ review.paper.keywords | truncate(60) }}
+                        </p>
+                        <p class="mb-0" style="white-space: pre-wrap;">{{ review.comments | truncate(300) }}</p>
+                    </div>
+                    <div class="text-end ms-3">
+                        <span class="badge fs-6 mb-2 d-block
+                            {% if review.decision == 'Accept' %}bg-success
+                            {% elif review.decision == 'Reject' %}bg-danger
+                            {% elif review.decision == 'Minor Revision' %}bg-info
+                            {% else %}bg-warning text-dark{% endif %}">
+                            {{ review.decision }}
+                        </span>
+                        <span class="badge bg-{{ review.paper.get_status_badge() }}">
+                            Paper: {{ review.paper.status }}
+                        </span>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+                    <small class="text-muted">
+                        <i class="bi bi-calendar3 me-1"></i>
+                        Reviewed on {{ review.submitted_at.strftime('%d %B %Y, %H:%M') }}
+                    </small>
+                    <a href="{{ url_for('reviewer.review_paper', paper_id=review.paper_id) }}"
+                       class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-pencil-square me-1"></i>Edit Review
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if reviews.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        <li class="page-item {% if not reviews.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('reviewer.review_history', page=reviews.prev_num) }}">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+        </li>
+        {% for page_num in reviews.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                <li class="page-item {% if page_num == reviews.page %}active{% endif %}">
+                    <a class="page-link" href="{{ url_for('reviewer.review_history', page=page_num) }}">{{ page_num }}</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not reviews.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('reviewer.review_history', page=reviews.next_num) }}">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="empty-state text-center py-5">
+    <i class="bi bi-clock-history fs-1 text-muted"></i>
+    <h5 class="mt-3 text-muted">No reviews submitted yet.</h5>
+    <a href="{{ url_for('reviewer.assigned_papers') }}" class="btn btn-primary mt-2">
+        <i class="bi bi-clipboard-check me-1"></i>View Assigned Papers
+    </a>
+</div>
+{% endif %}
+{% endblock %}

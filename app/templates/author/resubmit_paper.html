@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Resubmit Paper — JournalMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h3 class="page-title">
+        <i class="bi bi-arrow-repeat me-2"></i>Resubmit Revised Paper
+    </h3>
+    <a href="{{ url_for('author.paper_detail', paper_id=paper.id) }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Paper
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Revision Resubmission:</strong> You are resubmitting a revised version of
+            <strong>"{{ paper.title | truncate(60) }}"</strong>.
+            Previous reviewer comments will be cleared so reviewers can evaluate the new version fresh.
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning bg-opacity-10">
+                <h5 class="mb-0"><i class="bi bi-file-earmark-arrow-up me-2"></i>Revised Paper Submission</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST"
+                      action="{{ url_for('author.resubmit_paper', paper_id=paper.id) }}"
+                      enctype="multipart/form-data" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            {{ form.title.label.text }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else ""),
+                                      placeholder="Paper title") }}
+                        {% for error in form.title.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            {{ form.abstract.label.text }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.abstract(class="form-control" + (" is-invalid" if form.abstract.errors else ""),
+                                         rows=6,
+                                         placeholder="Updated abstract...") }}
+                        {% for error in form.abstract.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            {{ form.keywords.label.text }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.keywords(class="form-control" + (" is-invalid" if form.keywords.errors else ""),
+                                         placeholder="e.g. machine learning, neural network") }}
+                        {% for error in form.keywords.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            Upload Revised Paper (PDF) <span class="text-danger">*</span>
+                        </label>
+                        {{ form.paper_file(class="form-control" + (" is-invalid" if form.paper_file.errors else ""),
+                                           accept=".pdf", id="resubmitFileInput") }}
+                        {% for error in form.paper_file.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>PDF only. This will replace the previous version.
+                        </div>
+                        <div id="filePreview" class="mt-2 d-none">
+                            <div class="alert alert-info py-2">
+                                <i class="bi bi-file-earmark-pdf me-2 text-danger"></i>
+                                <span id="fileName"></span>
+                                <small class="text-muted ms-2" id="fileSize"></small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('author.paper_detail', paper_id=paper.id) }}"
+                           class="btn btn-outline-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-warning px-5">
+                            <i class="bi bi-arrow-repeat me-1"></i>Resubmit Paper
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('resubmitFileInput').addEventListener('change', function (e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('filePreview');
+    if (file) {
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('fileSize').textContent = '(' + (file.size / (1024*1024)).toFixed(2) + ' MB)';
+        preview.classList.remove('d-none');
+    } else {
+        preview.classList.add('d-none');
+    }
+});
+</script>
+{% endblock %}
